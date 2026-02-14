@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Love for Ritaje</title>
+<style>
+  body {
+    background-color: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+  }
+  .heart-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+  }
+  .heart {
+    position: absolute;
+    font-size: 14px;
+    color: #ff69b4; /* Pink color */
+    white-space: nowrap;
+    opacity: 0;
+    animation: fadeInOut 3s ease-in-out infinite;
+  }
+  .heart.ritaje {
+    color: #ffb6c1; /* Lighter pink for Ritaje */
+    animation-delay: 1.5s; /* Delay for Ritaje to appear after "I love you" */
+  }
+
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.8); }
+  }
+</style>
+</head>
+<body>
+
+<div class="heart-container"></div>
+
+<script>
+  const heartContainer = document.querySelector('.heart-container');
+  const messages = ["I love you", "Ritaje"];
+  const numMessages = 20; // Number of messages to form the heart
+
+  function createHeartText(message, className) {
+    const textElement = document.createElement('div');
+    textElement.classList.add('heart');
+    if (className) {
+      textElement.classList.add(className);
+    }
+    textElement.textContent = message;
+    heartContainer.appendChild(textElement);
+    return textElement;
+  }
+
+  function positionHeartText() {
+    const radiusX = 120;
+    const radiusY = 100;
+    const centerX = heartContainer.clientWidth / 2;
+    const centerY = heartContainer.clientHeight / 2;
+
+    for (let i = 0; i < numMessages; i++) {
+      const angle = (i / numMessages) * 2 * Math.PI;
+      const x = centerX + radiusX * 16 * Math.pow(Math.sin(angle), 3);
+      const y = centerY - radiusY * (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+
+      // Calculate a slight rotation to follow the curve of the heart
+      const nextAngle = ((i + 1) / numMessages) * 2 * Math.PI;
+      const nextX = centerX + radiusX * 16 * Math.pow(Math.sin(nextAngle), 3);
+      const nextY = centerY - radiusY * (13 * Math.cos(nextAngle) - 5 * Math.cos(2 * nextAngle) - 2 * Math.cos(3 * nextAngle) - Math.cos(4 * nextAngle));
+
+      const dx = nextX - x;
+      const dy = nextY - y;
+      const rotation = Math.atan2(dy, dx) * (180 / Math.PI);
+
+      // Create "I love you" text
+      const loveText = createHeartText(messages[0]);
+      loveText.style.left = `${x}px`;
+      loveText.style.top = `${y}px`;
+      loveText.style.transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
+      loveText.style.animationDelay = `${i * 0.15}s`;
+
+      // Create "Ritaje" text with a slight offset and different delay
+      const ritajeText = createHeartText(messages[1], 'ritaje');
+      ritajeText.style.left = `${x + 10}px`; // Adjust offset for Ritaje
+      ritajeText.style.top = `${y + 10}px`;   // Adjust offset for Ritaje
+      ritajeText.style.transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
+      ritajeText.style.animationDelay = `${(i * 0.15) + 0.75}s`; // Staggered delay
+    }
+  }
+
+  // Initial positioning
+  positionHeartText();
+
+  // Reposition on resize
+  window.addEventListener('resize', positionHeartText);
+</script>
+
+</body>
+</html>
